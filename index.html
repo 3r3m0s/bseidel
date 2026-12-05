@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benjamin Seidel – Astrophysics, LMU Munich</title>
+<meta name="description" content="Benjamin Seidel is a PhD candidate in astrophysics at LMU Munich, studying structure formation from superclusters to galaxies.">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f5f6fa; --surface:#ffffff; --ink:#151a33; --muted:#59607d; --line:#d9dcea;
+  --accent:#2c47d6; --web:44,71,214; --hero-bg:#eceffa;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1022; --surface:#131833; --ink:#e7eafa; --muted:#99a1c4; --line:#262d52;
+    --accent:#8fa8ff; --web:143,168,255; --hero-bg:#0a0d1d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1022; --surface:#131833; --ink:#e7eafa; --muted:#99a1c4; --line:#262d52;
+  --accent:#8fa8ff; --web:143,168,255; --hero-bg:#0a0d1d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* Hero */
+.hero{position:relative;background:var(--hero-bg);overflow:hidden;min-height:34rem;display:flex;flex-direction:column}
+#web{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar,.hero-text{position:relative;z-index:1;width:min(100% - 3rem,52rem);margin-inline:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;gap:1rem;flex-wrap:wrap}
+.bar strong{font-family:var(--serif);font-weight:600;font-size:1.1rem}
+.bar nav{display:flex;gap:1.4rem;font-size:.95rem;flex-wrap:wrap}
+.bar nav a{color:var(--ink);text-decoration:none}
+.bar nav a:hover{color:var(--accent);text-decoration:underline}
+.hero-text{margin-block:auto;padding-block:5rem 4.5rem}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,7vw,4.4rem);line-height:1.04;letter-spacing:-.02em;margin:0 0 1.25rem}
+.lede{font-family:var(--serif);font-size:clamp(1.25rem,2.6vw,1.6rem);line-height:1.4;max-width:34rem;margin:0 0 1.1rem}
+.affil{color:var(--muted);margin:0 0 1.8rem}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{display:inline-block;padding:.65rem 1.15rem;border-radius:999px;text-decoration:none;font-weight:600;font-size:.97rem;border:1.5px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--bg)}
+.btn.ghost{color:var(--accent)}
+.btn:hover{filter:brightness(1.1)}
+
+/* Content */
+main{width:min(100% - 3rem,52rem);margin-inline:auto;padding-block:1rem 4rem}
+section{padding-top:3.5rem}
+h2{font-family:var(--serif);font-weight:600;font-size:1.7rem;letter-spacing:-.01em;margin:0 0 1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+p{margin:0 0 1rem;max-width:42rem}
+.rows{display:grid;grid-template-columns:9.5rem 1fr;gap:.9rem 1.5rem;margin:0}
+.rows dt{color:var(--muted);font-size:.93rem;padding-top:.12rem}
+.rows dd{margin:0}
+.rows .note{display:block;color:var(--muted);font-size:.93rem}
+.paper{margin:0 0 1.1rem;max-width:42rem}
+.paper b{font-family:var(--serif);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:0 0 1rem;list-style:none}
+.pills li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;font-size:.95rem}
+.sk{margin:1.4rem 0 .5rem;font-size:1rem;font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;padding:1.6rem 0 2.5rem;width:min(100% - 3rem,52rem);margin-inline:auto}
+@media (max-width:36rem){
+  .rows{grid-template-columns:1fr;gap:0}
+  .rows dt{padding-top:.9rem}
+  .hero{min-height:30rem}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="web" aria-hidden="true"></canvas>
+  <div class="bar">
+    <strong>Benjamin Seidel</strong>
+    <nav aria-label="Main">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#talks">Talks</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="hero-text">
+    <h1>Benjamin Seidel</h1>
+    <p class="lede">I study how galaxies, clusters and superclusters grow out of the cosmic web.</p>
+    <p class="affil">PhD candidate in astrophysics at LMU Munich, supervised by Prof. Dr. Klaus Dolag.</p>
+    <div class="actions">
+      <a class="btn primary" href="#publications">Read my papers</a>
+      <a class="btn ghost" href="#contact">Get in touch</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="research">
+    <h2>Research</h2>
+    <p>My PhD thesis, “Multiscale structure formation from Superclusters to Galaxies”, follows matter across scales: from the largest gravitationally collapsing regions of the Universe down to individual galaxies. I work with cosmological simulations and look at how gas flows in and out of structures, how accretion shocks shape them, and which superclusters will end up collapsing.</p>
+    <p>Before the PhD I completed a Bachelor’s and a Master’s degree in physics at LMU Munich, with Klaus Dolag as my Master’s supervisor as well.</p>
+  </section>
+
+  <section id="publications">
+    <h2>Publications</h2>
+    <p class="paper"><b>Go with the Flow: The Self-Similar and Non-Linear Behaviour of Large-Scale In- and Outflows and the Impact of Accretion Shocks from Galaxies to Galaxy Clusters</b><br><span class="note" style="color:var(--muted)">2025</span></p>
+    <p class="paper"><b>SLOW IV: Not all that is Close will Merge in the End. Superclusters and their Lagrangian collapse regions</b><br><span class="note" style="color:var(--muted)">2025</span></p>
+    <p>I am also a co-author on 15 further papers, 9 of which have been accepted. The complete list is in my <a href="https://ui.adsabs.harvard.edu/public-libraries/dJqMsH0vSLygGCKPZqNPRA">NASA ADS library</a>.</p>
+  </section>
+
+  <section id="talks">
+    <h2>Talks and conferences</h2>
+    <dl class="rows">
+      <dt>October 2025</dt><dd>Multi-phase, Multi-temperature and Complex conference, Olbia, Italy<span class="note">Contributed talk</span></dd>
+      <dt>June 2025</dt><dd>Munich Trieste Hydrosims Meeting, Trieste, Italy<span class="note">Contributed talk</span></dd>
+      <dt>June 2025</dt><dd>CLUES meeting, Potsdam, Germany<span class="note">Contributed talk</span></dd>
+      <dt>July 2024</dt><dd>HydroSims meeting, Ljubljana, Slovenia<span class="note">Contributed talk</span></dd>
+      <dt>July 2024</dt><dd>EAS conference, Padova, Italy<span class="note">Two contributed talks and one poster</span></dd>
+      <dt>May 2024</dt><dd>GASPISA, Pisa, Italy<span class="note">Contributed talk</span></dd>
+      <dt>September 2023</dt><dd>Workshop “A journey through galactic environments”, Porto Ercole, Italy<span class="note">Poster</span></dd>
+      <dt>July 2023</dt><dd>EAS conference, Krakow, Poland<span class="note">Three contributed talks</span></dd>
+      <dt>June 2023</dt><dd>CLUES meeting, Munich, Germany<span class="note">Contributed talk</span></dd>
+      <dt>December 2022</dt><dd>Tonale Winter School on Cosmology</dd>
+      <dt>July 2022</dt><dd>EAS conference, Valencia, Spain<span class="note">Poster with flash talk</span></dd>
+    </dl>
+  </section>
+
+  <section id="background">
+    <h2>Teaching, outreach and background</h2>
+    <dl class="rows">
+      <dt>Mar.–Jun. 2024</dt><dd><b>Thesis supervision</b><span class="note">Supervised Anita Schiller’s Bachelor thesis on the halo mass function in cosmic voids</span></dd>
+      <dt>Apr.–Oct. 2022</dt><dd><b>Student assistant, outreach</b><span class="note">Chair of Computational Astrophysics, University Observatory, LMU Munich: 3D-printing models from cosmological simulations</span></dd>
+      <dt>Jun. 2020–Mar. 2022</dt><dd><b>Working student, regulatory affairs for medical devices</b><span class="note">Getinge AB (Pulsion Medical Systems)</span></dd>
+      <dt>Since Nov. 2022</dt><dd><b>PhD in astrophysics</b><span class="note">LMU Munich</span></dd>
+      <dt>2020–2022</dt><dd><b>MSc in physics</b><span class="note">LMU Munich, graduated 8 September 2022</span></dd>
+      <dt>2015–2020</dt><dd><b>BSc in physics</b><span class="note">LMU Munich, graduated February 2020</span></dd>
+      <dt>2014–2020</dt><dd><b>Studies in informatics and history</b><span class="note">LMU Munich, both begun and not completed</span></dd>
+    </dl>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <p class="sk">Programming</p>
+    <ul class="pills"><li>Julia</li><li>Python</li><li>Fortran</li><li>C++</li><li>Java (basic)</li><li>Visual Basic (basic)</li></ul>
+    <p class="sk">Tools</p>
+    <ul class="pills"><li>Linux shell</li><li>Git</li><li>Slurm on HPC clusters</li><li>3D printing (FDM, resin)</li><li>LaTeX</li></ul>
+    <p class="sk">Languages</p>
+    <ul class="pills"><li>German (native)</li><li>English (excellent)</li><li>Spanish (very good)</li><li>Latin (Bavarian certificate)</li><li>Russian (elementary)</li></ul>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>The best way to reach me is by email: <a href="mailto:bseidel@usm.lmu.de">bseidel@usm.lmu.de</a>.</p>
+    <p>University Observatory Munich, LMU Munich, Germany.</p>
+  </section>
+</main>
+
+<footer>© <span id="yr">2026</span> Benjamin Seidel</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* Cosmic web: points gather around a few nodes and along the filaments between them. */
+(function(){
+  var cv = document.getElementById('web');
+  if(!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var w, h, dpr, pts = [], rgb = '44,71,214', raf;
+
+  function readColor(){
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--web').trim();
+    if(v) rgb = v;
+  }
+  function rnd(){ return (Math.random()+Math.random()+Math.random())/3 - .5; }
+
+  function build(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w*dpr; cv.height = h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var nodes = [], i, n = w < 600 ? 5 : 8;
+    for(i=0;i<n;i++) nodes.push({x:w*(.08+.84*Math.random()), y:h*(.12+.76*Math.random())});
+    var total = Math.round(Math.min(220, w*h/4200));
+    pts = [];
+    for(i=0;i<total;i++){
+      var a = nodes[(Math.random()*n)|0], x, y;
+      if(Math.random() < .55){            /* clump around a node */
+        x = a.x + rnd()*w*.22; y = a.y + rnd()*h*.3;
+      } else {                            /* strand along a filament */
+        var b = nodes[(Math.random()*n)|0], t = Math.random();
+        x = a.x + (b.x-a.x)*t + rnd()*26; y = a.y + (b.y-a.y)*t + rnd()*26;
+      }
+      pts.push({x:x,y:y,ox:x,oy:y,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6});
+    }
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    var i, j, a, b, dx, dy, d, max = w < 600 ? 80 : 105;
+    for(i=0;i<pts.length;i++){
+      a = pts[i];
+      if(!reduce){
+        a.x = a.ox + Math.sin(t*.00018*a.s*6 + a.p)*7;
+        a.y = a.oy + Math.cos(t*.00015*a.s*6 + a.p)*7;
+      }
+    }
+    ctx.lineWidth = .8;
+    for(i=0;i<pts.length;i++){
+      a = pts[i];
+      for(j=i+1;j<pts.length;j++){
+        b = pts[j]; dx = a.x-b.x; dy = a.y-b.y; d = dx*dx+dy*dy;
+        if(d < max*max){
+          ctx.strokeStyle = 'rgba('+rgb+','+(.32*(1-Math.sqrt(d)/max)).toFixed(3)+')';
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        }
+      }
+    }
+    for(i=0;i<pts.length;i++){
+      a = pts[i];
+      ctx.fillStyle = 'rgba('+rgb+',.75)';
+      ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,6.283); ctx.fill();
+    }
+    if(!reduce) raf = requestAnimationFrame(draw);
+  }
+
+  function start(){
+    cancelAnimationFrame(raf); readColor(); build(); draw(0);
+  }
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(start,150); });
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq.addEventListener) mq.addEventListener('change', start);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) cancelAnimationFrame(raf); else if(!reduce) raf = requestAnimationFrame(draw);
+  });
+  start();
+})();
+</script>
+</body>
+</html>
