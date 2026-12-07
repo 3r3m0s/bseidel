@@ -61,14 +61,40 @@ p{margin:0 0 1rem;max-width:42rem}
 .rows .note{display:block;color:var(--muted);font-size:.93rem}
 .paper{margin:0 0 1.1rem;max-width:42rem}
 .paper b{font-family:var(--serif);font-weight:600}
+.paper b a{color:inherit;text-decoration:none}
+.paper b a:hover{color:var(--accent);text-decoration:underline}
 .pills{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:0 0 1rem;list-style:none}
 .pills li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;font-size:.95rem}
 .sk{margin:1.4rem 0 .5rem;font-size:1rem;font-weight:600}
+
+/* Publications */
+.publist{list-style:none;margin:0 0 1.2rem;padding:0;max-width:42rem}
+.publist li{margin:0 0 .8rem;padding-left:1.1rem;position:relative}
+.publist li::before{content:"";position:absolute;left:0;top:.62em;width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);opacity:.55}
+.publist a{text-decoration:none}
+.publist a:hover{text-decoration:underline}
+.publist .note{color:var(--muted);font-size:.92rem}
+
+/* Gallery */
+.marquee{overflow:hidden;margin-top:.4rem}
+.marquee-track{display:flex;gap:1rem;width:max-content;animation:scroll 45s linear infinite}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.card{margin:0;flex:0 0 auto;width:19rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card img{display:block;width:100%;height:12rem;object-fit:cover;background:linear-gradient(135deg,var(--hero-bg),var(--surface) 60%,var(--hero-bg))}
+.card figcaption{padding:.55rem .8rem;font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){
+  .marquee{overflow-x:auto}
+  .marquee-track{animation:none;width:auto;flex-wrap:nowrap;padding-bottom:.4rem}
+}
+
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;padding:1.6rem 0 2.5rem;width:min(100% - 3rem,52rem);margin-inline:auto}
 @media (max-width:36rem){
   .rows{grid-template-columns:1fr;gap:0}
   .rows dt{padding-top:.9rem}
   .hero{min-height:30rem}
+  .card{width:15rem}
+  .card img{height:9.5rem}
 }
 </style>
 </head>
@@ -81,6 +107,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
     <nav aria-label="Main">
       <a href="#research">Research</a>
       <a href="#publications">Publications</a>
+      <a href="#gallery">Gallery</a>
       <a href="#talks">Talks</a>
       <a href="#background">Background</a>
       <a href="#contact">Contact</a>
@@ -106,9 +133,101 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 
   <section id="publications">
     <h2>Publications</h2>
-    <p class="paper"><b>Go with the Flow: The Self-Similar and Non-Linear Behaviour of Large-Scale In- and Outflows and the Impact of Accretion Shocks from Galaxies to Galaxy Clusters</b><br><span class="note" style="color:var(--muted)">2025</span></p>
-    <p class="paper"><b>SLOW IV: Not all that is Close will Merge in the End. Superclusters and their Lagrangian collapse regions</b><br><span class="note" style="color:var(--muted)">2025</span></p>
-    <p>I am also a co-author on 15 further papers, 9 of which have been accepted. The complete list is in my <a href="https://ui.adsabs.harvard.edu/public-libraries/dJqMsH0vSLygGCKPZqNPRA">NASA ADS library</a>.</p>
+    <p>First-author papers:</p>
+    <p class="paper"><b><a href="https://doi.org/10.1051/0004-6361/202661704">Non-spherical Cows: Introducing the Asphericity Parameter as a Measure of Accretion Geometry</a></b><br><span class="note" style="color:var(--muted)">A&amp;A (2026)</span></p>
+    <p class="paper"><b><a href="https://doi.org/10.1051/0004-6361/202554804">Go with the Flow: The Self-Similar and Non-Linear Behaviour of Large-Scale In- and Outflows and the Impact of Accretion Shocks from Galaxies to Galaxy Clusters</a></b><br><span class="note" style="color:var(--muted)">A&amp;A 701, A192 (2025)</span></p>
+    <p class="paper"><b><a href="https://doi.org/10.1051/0004-6361/202453421">SLOW IV: Not all that is Close will Merge in the End. Superclusters and their Lagrangian collapse regions</a></b><br><span class="note" style="color:var(--muted)">A&amp;A 702, A243 (2025)</span></p>
+
+    <p>Co-authored journal papers:</p>
+    <ul class="publist">
+      <li><a href="https://doi.org/10.1051/0004-6361/202661865">Simulating the LOcal Web (SLOW) – VII. Intergalactic magnetic field models for multi-messenger applications</a> <span class="note">A&amp;A 715, A449 (2026)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202660862">A study of the large-scale formation in the environment of A3266: Infalling groups, filaments, and a premerger cold front</a> <span class="note">A&amp;A 713, A104 (2026)</span></li>
+      <li><a href="https://doi.org/10.3847/1538-4357/ae47fc">Turbulence in Simulated Local Cluster Analogs: One-to-one Comparisons between SLOW and XRISM/Hitomi</a> <span class="note">ApJ 1000, 75 (2026)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202556542">Simulating the LOcal Web (SLOW) – V. Thermodynamic properties and evolution of local galaxy clusters</a> <span class="note">A&amp;A 710, A147 (2026)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202556287">Magnetic fields in the Shapley Supercluster core with POSSUM: Challenging model predictions</a> <span class="note">A&amp;A 705, A143 (2026)</span></li>
+      <li><a href="https://doi.org/10.3847/1538-4357/ad9472">Blowing Out the Candle: How to Quench Galaxies at High Redshift – An Ensemble of Rapid Starbursts, AGN Feedback, and Environment</a> <span class="note">ApJ 979, 15 (2025)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202554295">The SRG/eROSITA all-sky survey: View of the Fornax galaxy cluster</a> <span class="note">A&amp;A 703, A9 (2025)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202451316">The glow of axion quark nugget dark matter – II. Galaxy clusters</a> <span class="note">A&amp;A 691, A38 (2024)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202451238">Revisiting the CMB large-scale anomalies: The impact of the Sunyaev-Zeldovich signal from the Local Universe</a> <span class="note">A&amp;A 692, A180 (2024)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202449460">Simulating the LOcal Web (SLOW) – II. Properties of local galaxy clusters</a> <span class="note">A&amp;A 687, A253 (2024)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202449354">Discovery of a &gt; 13 Mpc long X-ray filament between two galaxy clusters beyond three times their virial radii</a> <span class="note">A&amp;A 691, A286 (2024)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202348339">Simulating the LOcal Web (SLOW) – III. Synchrotron emission from the local cosmic web</a> <span class="note">A&amp;A 692, A232 (2024)</span></li>
+      <li><a href="https://doi.org/10.1051/0004-6361/202450184">Galaxy shapes in Magneticum – I. Connecting stellar and dark matter shapes to dynamical and morphological galaxy properties and the large-scale structure</a> <span class="note">A&amp;A 690, A206 (2024)</span></li>
+    </ul>
+
+    <p>Preprints:</p>
+    <ul class="publist">
+      <li><a href="https://arxiv.org/abs/2608.26256">Barren but not Empty: The Impact of Void Environments on Galaxy and Halo Populations</a> <span class="note">arXiv:2608.26256 (2026)</span></li>
+      <li><a href="https://arxiv.org/abs/2607.29454">Rates of tidal disruption events from constrained cosmological simulations of the local Universe: population properties and implications for transient surveys</a> <span class="note">arXiv:2607.29454 (2026)</span></li>
+      <li><a href="https://arxiv.org/abs/2607.19753">Constraining Effective Viscosity in the Intracluster Medium via the Thermal Sunyaev-Zeldovich Effect – Predictions from the SLOW Constrained Coma Cluster Simulations</a> <span class="note">arXiv:2607.19753 (2026)</span></li>
+      <li><a href="https://arxiv.org/abs/2607.00114">The Quiescent Sloshing Core of Abell 496 with XRISM</a> <span class="note">arXiv:2607.00114 (2026)</span></li>
+      <li><a href="https://arxiv.org/abs/2606.26230">Cutting with precision – Leveraging Collapse Volumes to generate the next generation of zoom-in initial conditions</a> <span class="note">arXiv:2606.26230 (2026)</span></li>
+      <li><a href="https://arxiv.org/abs/2504.01061">Encyclopedia Magneticum: Scaling Relations from Cosmic Dawn to Present Day</a> <span class="note">arXiv:2504.01061 (2025)</span></li>
+    </ul>
+
+    <p>PhD thesis: <b>The spring of life: cosmological matter flows and their multiscale effects</b> <span class="note" style="color:var(--muted)">Dissertation, LMU Munich (2026)</span></p>
+    <p>The complete list is in my <a href="https://ui.adsabs.harvard.edu/public-libraries/dJqMsH0vSLygGCKPZqNPRA">NASA ADS library</a>.</p>
+  </section>
+
+  <!-- GALLERY: drop your visualization images into a folder named "gallery/"
+       next to this file (e.g. gallery/viz-1.jpg) and adjust the src, alt and
+       captions below. The marquee loops seamlessly because the six cards are
+       duplicated; keep both copies in sync when editing. -->
+  <section id="gallery">
+    <h2>Visualizations</h2>
+    <p>A scrolling selection of visualizations from my simulations. Hover (or focus) to pause the scroll.</p>
+    <div class="marquee" aria-label="Scrolling gallery of visualizations">
+      <div class="marquee-track">
+        <figure class="card">
+          <img src="gallery/viz-1.jpg" alt="Cosmic web density field from a constrained simulation" loading="lazy">
+          <figcaption>Cosmic web density field (SLOW)</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="gallery/viz-2.jpg" alt="Gas temperature map of a simulated galaxy cluster" loading="lazy">
+          <figcaption>Cluster temperature map</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="gallery/viz-3.jpg" alt="Supercluster collapse regions overlaid on the local density field" loading="lazy">
+          <figcaption>Supercluster collapse regions</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="gallery/viz-4.jpg" alt="In- and outflow rates around haloes across mass scales" loading="lazy">
+          <figcaption>In-/outflow scaling with halo mass</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="gallery/viz-5.jpg" alt="Magnetic field lines in a filament of the cosmic web" loading="lazy">
+          <figcaption>Magnetic fields in a filament</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="gallery/viz-6.jpg" alt="Accretion shock surfaces around a galaxy cluster" loading="lazy">
+          <figcaption>Accretion shocks around a cluster</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-1.jpg" alt="" loading="lazy">
+          <figcaption>Cosmic web density field (SLOW)</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-2.jpg" alt="" loading="lazy">
+          <figcaption>Cluster temperature map</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-3.jpg" alt="" loading="lazy">
+          <figcaption>Supercluster collapse regions</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-4.jpg" alt="" loading="lazy">
+          <figcaption>In-/outflow scaling with halo mass</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-5.jpg" alt="" loading="lazy">
+          <figcaption>Magnetic fields in a filament</figcaption>
+        </figure>
+        <figure class="card" aria-hidden="true">
+          <img src="gallery/viz-6.jpg" alt="" loading="lazy">
+          <figcaption>Accretion shocks around a cluster</figcaption>
+        </figure>
+      </div>
+    </div>
   </section>
 
   <section id="talks">
