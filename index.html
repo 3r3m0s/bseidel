@@ -291,9 +291,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 /* Delaunay density estimate with gravity: points gather around a few nodes and along
-   filaments, attract each other with a softened inverse-square force (plus damping, a
-   weak spring back to their home position and soft walls), and the whole field is
-   reshuffled every RESET_MS. Each particle starts with a random initial velocity, so
+   filaments, attract each other with Plummer-softened gravity (plus short-range
+   repulsion, damping, soft walls and an isotropic expanding-background drag), and the
+   whole field is reshuffled every RESET_MS. Each particle starts with a random initial velocity, so
    every (re)spawn begins with a little outward burst before gravity takes over.
    A Delaunay triangulation (Bowyer-Watson) is recomputed
    each frame and each cell is filled with alpha proportional to the local point
@@ -391,10 +391,12 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     var i, j, a, b, dx, dy, d, d2, f, ax, ay, sp;
     if(!reduce){
       if(t - lastReset > RESET_MS){ build(); lastReset = t; }
-      /* gravity: softened inverse-square attraction between points within a cutoff,
-         a weak spring toward each point's home (keeps the cosmic-web layout),
-         light damping, speed cap and soft walls */
-      var cut = w < 600 ? 130 : 175, cut2 = cut*cut, soft = 2600, G = 60, K = 0.00012, REP = 26;
+      /* gravity: Plummer-softened attraction between points within a cutoff,
+         short-range repulsion, light damping, speed cap, soft walls, and an
+         isotropic Hubble-like expansion term (effective drag, a ~ H^2 * r from
+         the canvas center) that counteracts collapse on large scales */
+      var cut = w < 600 ? 130 : 175, cut2 = cut*cut, eps2 = 900, G = 60, REP = 26;
+      var cx = w/2, cy = h/2, H2 = 0.00003;     /* Hubble-like isotropic expansion from center */
       for(i=0;i<pts.length;i++){
         a = pts[i]; ax = 0; ay = 0;
         for(j=0;j<pts.length;j++){
@@ -403,12 +405,12 @@ document.getElementById('yr').textContent = new Date().getFullYear();
           dx = b.x-a.x; dy = b.y-a.y; d2 = dx*dx+dy*dy;
           if(d2 > cut2) continue;
           d = Math.sqrt(d2) || .01;
-          f = G*d / Math.pow(d2 + soft, 1.5);        /* attraction, ~G/d^2 at long range */
+          f = G*d / Math.pow(d2 + eps2, 1.5);        /* Plummer softening: ~G/d^2 far away, finite at d=0 */
           if(d < REP) f -= (REP - d)*.03;            /* short-range repulsion: no stacking */
           ax += f*dx/d; ay += f*dy/d;
         }
-        ax += (a.ox - a.x)*K + Math.sin(t*.001 + a.p)*.012;
-        ay += (a.oy - a.y)*K + Math.cos(t*.0009 + a.p)*.012;
+        ax += (a.x - cx)*H2 + Math.sin(t*.001 + a.p)*.012;   /* expansion drag + shimmer */
+        ay += (a.y - cy)*H2 + Math.cos(t*.0009 + a.p)*.012;
         var m = 24;
         if(a.x < m) ax += (m-a.x)*.02; else if(a.x > w-m) ax -= (a.x-(w-m))*.02;
         if(a.y < m) ay += (m-a.y)*.02; else if(a.y > h-m) ay -= (a.y-(h-m))*.02;
