@@ -293,7 +293,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 /* Delaunay density estimate with gravity: points gather around a few nodes and along
    filaments, attract each other with a softened inverse-square force (plus damping, a
    weak spring back to their home position and soft walls), and the whole field is
-   reshuffled every RESET_MS. A Delaunay triangulation (Bowyer-Watson) is recomputed
+   reshuffled every RESET_MS. Each particle starts with a random initial velocity, so
+   every (re)spawn begins with a little outward burst before gravity takes over.
+   A Delaunay triangulation (Bowyer-Watson) is recomputed
    each frame and each cell is filled with alpha proportional to the local point
    density (1 / triangle area), so dense clumps glow and sparse regions fade out. */
 (function(){
@@ -326,7 +328,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
         var b = nodes[(Math.random()*n)|0], t = Math.random();
         x = a.x + (b.x-a.x)*t + rnd()*26; y = a.y + (b.y-a.y)*t + rnd()*26;
       }
-      pts.push({x:x,y:y,ox:x,oy:y,vx:0,vy:0,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6,i:i});
+      pts.push({x:x,y:y,ox:x,oy:y,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6,i:i});
     }
   }
 
