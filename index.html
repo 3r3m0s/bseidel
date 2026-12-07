@@ -281,9 +281,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
 
-/* Delaunay mesh: points gather around a few nodes and along filaments; edges form a
-   Delaunay triangulation (Bowyer-Watson), recomputed each frame so edges flip as the
-   points drift. */
+/* Delaunay density estimate: points gather around a few nodes and along filaments;
+   a Delaunay triangulation (Bowyer-Watson) is recomputed each frame, and each cell is
+   filled with alpha proportional to the local point density (1 / triangle area), so
+   dense clumps glow and sparse regions fade out. */
 (function(){
   var cv = document.getElementById('web');
   if(!cv || !cv.getContext) return;
@@ -382,21 +383,23 @@ document.getElementById('yr').textContent = new Date().getFullYear();
         a.y = a.oy + Math.cos(t*.00015*a.s*6 + a.p)*7;
       }
     }
-    var tris = triangulate(pts), seen = {};
-    ctx.lineWidth = .8;
+    var tris = triangulate(pts);
+    /* Cell alpha encodes density: in a Delaunay mesh, area ~ 1/density.
+       Normalize against a floored minimum area so one tiny sliver cannot
+       blow out the whole scale. */
+    var minArea = 1/0;
+    for(i=0;i<tris.length;i++){
+      var ar = Math.abs(orient(tris[i][0],tris[i][1],tris[i][2]))/2;
+      if(ar > 1e-6 && ar < minArea) minArea = ar;
+    }
+    var ref = Math.max(minArea, 40);            /* px^2 floor for the densest cell */
     for(i=0;i<tris.length;i++){
       var tr = tris[i];
-      ctx.fillStyle = 'rgba('+rgb+',.045)';
+      var area = Math.abs(orient(tr[0],tr[1],tr[2]))/2;
+      var dens = Math.pow(ref/area, .9);         /* 1 at densest cell, ->0 when sparse */
+      if(dens > 1) dens = 1;
+      ctx.fillStyle = 'rgba('+rgb+','+(.02+.5*dens).toFixed(3)+')';
       ctx.beginPath(); ctx.moveTo(tr[0].x,tr[0].y); ctx.lineTo(tr[1].x,tr[1].y); ctx.lineTo(tr[2].x,tr[2].y); ctx.closePath(); ctx.fill();
-      var es = [[tr[0],tr[1]],[tr[1],tr[2]],[tr[2],tr[0]]];
-      for(j=0;j<3;j++){
-        a = es[j][0]; b = es[j][1];
-        var key = a.i < b.i ? a.i+'_'+b.i : b.i+'_'+a.i;
-        if(seen[key]) continue; seen[key] = 1;
-        dx = a.x-b.x; dy = a.y-b.y; d = Math.sqrt(dx*dx+dy*dy);
-        ctx.strokeStyle = 'rgba('+rgb+','+(.06+.3*(1-Math.min(1,d/max))).toFixed(3)+')';
-        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-      }
     }
     for(i=0;i<pts.length;i++){
       a = pts[i];
