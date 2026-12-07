@@ -281,7 +281,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
 
-/* Cosmic web: points gather around a few nodes and along the filaments between them. */
+/* Delaunay mesh: points gather around a few nodes and along filaments; edges form a
+   Delaunay triangulation (Bowyer-Watson), recomputed each frame so edges flip as the
+   points drift. */
 (function(){
   var cv = document.getElementById('web');
   if(!cv || !cv.getContext) return;
@@ -312,13 +314,67 @@ document.getElementById('yr').textContent = new Date().getFullYear();
         var b = nodes[(Math.random()*n)|0], t = Math.random();
         x = a.x + (b.x-a.x)*t + rnd()*26; y = a.y + (b.y-a.y)*t + rnd()*26;
       }
-      pts.push({x:x,y:y,ox:x,oy:y,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6});
+      pts.push({x:x,y:y,ox:x,oy:y,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6,i:i});
     }
+  }
+
+  /* --- Delaunay triangulation (Bowyer-Watson) --- */
+  function orient(a,b,c){ return (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x); }
+  function inCircum(a,b,c,p){           /* >0 when p lies inside circumcircle of ccw triangle abc */
+    var ax=a.x-p.x, ay=a.y-p.y, bx=b.x-p.x, by=b.y-p.y, cx=c.x-p.x, cy=c.y-p.y;
+    return (ax*ax+ay*ay)*(bx*cy-cx*by) - (bx*bx+by*by)*(ax*cy-cx*ay) + (cx*cx+cy*cy)*(ax*by-bx*ay);
+  }
+  function triangulate(list){
+    var minX=1/0, minY=1/0, maxX=-1/0, maxY=-1/0, i, j, k;
+    for(i=0;i<list.length;i++){
+      var q=list[i];
+      if(q.x<minX)minX=q.x; if(q.x>maxX)maxX=q.x;
+      if(q.y<minY)minY=q.y; if(q.y>maxY)maxY=q.y;
+    }
+    var d=Math.max(maxX-minX, maxY-minY)||1, mx=(minX+maxX)/2, my=(minY+maxY)/2;
+    var s1={x:mx-20*d, y:my-d, i:-1}, s2={x:mx, y:my+20*d, i:-2}, s3={x:mx+20*d, y:my-d, i:-3};
+    var tris=[[s1,s2,s3]];
+    for(i=0;i<list.length;i++){
+      var p=list[i], bad=[], t;
+      for(j=0;j<tris.length;j++){
+        t=tris[j];
+        if(orient(t[0],t[1],t[2])<0){ var tmp=t[1]; t[1]=t[2]; t[2]=tmp; }
+        if(inCircum(t[0],t[1],t[2],p)>0) bad.push(j);
+      }
+      var edgeCount={}, edges=[];
+      for(j=0;j<bad.length;j++){
+        t=tris[bad[j]];
+        var es=[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]];
+        for(k=0;k<3;k++){
+          var a=es[k][0], b=es[k][1];
+          var key=a.i<b.i ? a.i+'_'+b.i : b.i+'_'+a.i;
+          edgeCount[key]=(edgeCount[key]||0)+1;
+          edges.push([a,b,key]);
+        }
+      }
+      var keep=[];
+      for(j=0;j<tris.length;j++) if(bad.indexOf(j)<0) keep.push(tris[j]);
+      tris=keep;
+      var seen={}, poly=[];
+      for(j=0;j<edges.length;j++){
+        if(edgeCount[edges[j][2]]===1 && !seen[edges[j][2]]){
+          seen[edges[j][2]]=1; poly.push([edges[j][0],edges[j][1]]);
+        }
+      }
+      for(j=0;j<poly.length;j++) tris.push([poly[j][0], poly[j][1], p]);
+    }
+    var out=[];
+    for(i=0;i<tris.length;i++){
+      var tr=tris[i];
+      if(tr[0].i<0 || tr[1].i<0 || tr[2].i<0) continue;   /* drop super-triangle */
+      out.push(tr);
+    }
+    return out;
   }
 
   function draw(t){
     ctx.clearRect(0,0,w,h);
-    var i, j, a, b, dx, dy, d, max = w < 600 ? 80 : 105;
+    var i, j, a, b, dx, dy, d, max = w < 600 ? 110 : 150;
     for(i=0;i<pts.length;i++){
       a = pts[i];
       if(!reduce){
@@ -326,15 +382,20 @@ document.getElementById('yr').textContent = new Date().getFullYear();
         a.y = a.oy + Math.cos(t*.00015*a.s*6 + a.p)*7;
       }
     }
+    var tris = triangulate(pts), seen = {};
     ctx.lineWidth = .8;
-    for(i=0;i<pts.length;i++){
-      a = pts[i];
-      for(j=i+1;j<pts.length;j++){
-        b = pts[j]; dx = a.x-b.x; dy = a.y-b.y; d = dx*dx+dy*dy;
-        if(d < max*max){
-          ctx.strokeStyle = 'rgba('+rgb+','+(.32*(1-Math.sqrt(d)/max)).toFixed(3)+')';
-          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-        }
+    for(i=0;i<tris.length;i++){
+      var tr = tris[i];
+      ctx.fillStyle = 'rgba('+rgb+',.045)';
+      ctx.beginPath(); ctx.moveTo(tr[0].x,tr[0].y); ctx.lineTo(tr[1].x,tr[1].y); ctx.lineTo(tr[2].x,tr[2].y); ctx.closePath(); ctx.fill();
+      var es = [[tr[0],tr[1]],[tr[1],tr[2]],[tr[2],tr[0]]];
+      for(j=0;j<3;j++){
+        a = es[j][0]; b = es[j][1];
+        var key = a.i < b.i ? a.i+'_'+b.i : b.i+'_'+a.i;
+        if(seen[key]) continue; seen[key] = 1;
+        dx = a.x-b.x; dy = a.y-b.y; d = Math.sqrt(dx*dx+dy*dy);
+        ctx.strokeStyle = 'rgba('+rgb+','+(.06+.3*(1-Math.min(1,d/max))).toFixed(3)+')';
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
       }
     }
     for(i=0;i<pts.length;i++){
