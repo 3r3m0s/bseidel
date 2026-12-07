@@ -34,6 +34,14 @@ a:hover{text-decoration-thickness:2px}
 /* Hero */
 .hero{position:relative;background:var(--hero-bg);overflow:hidden;min-height:34rem;display:flex;flex-direction:column}
 #web{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* scrim between canvas and text keeps the headline readable over bright cells */
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(100deg,var(--hero-bg) 0%,transparent 70%);
+  background:linear-gradient(100deg,
+    color-mix(in srgb,var(--hero-bg) 92%,transparent) 0%,
+    color-mix(in srgb,var(--hero-bg) 72%,transparent) 40%,
+    transparent 76%)}
+.bar strong,h1,.lede,.affil{text-shadow:0 0 14px var(--hero-bg),0 0 5px var(--hero-bg)}
 .bar,.hero-text{position:relative;z-index:1;width:min(100% - 3rem,52rem);margin-inline:auto}
 .bar{display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;gap:1rem;flex-wrap:wrap}
 .bar strong{font-family:var(--serif);font-weight:600;font-size:1.1rem}
@@ -281,16 +289,18 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
 
-/* Delaunay density estimate: points gather around a few nodes and along filaments;
-   a Delaunay triangulation (Bowyer-Watson) is recomputed each frame, and each cell is
-   filled with alpha proportional to the local point density (1 / triangle area), so
-   dense clumps glow and sparse regions fade out. */
+/* Delaunay density estimate with gravity: points gather around a few nodes and along
+   filaments, attract each other with a softened inverse-square force (plus damping, a
+   weak spring back to their home position and soft walls), and the whole field is
+   reshuffled every RESET_MS. A Delaunay triangulation (Bowyer-Watson) is recomputed
+   each frame and each cell is filled with alpha proportional to the local point
+   density (1 / triangle area), so dense clumps glow and sparse regions fade out. */
 (function(){
   var cv = document.getElementById('web');
   if(!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var w, h, dpr, pts = [], rgb = '44,71,214', raf;
+  var w, h, dpr, pts = [], rgb = '44,71,214', raf, RESET_MS = 25000, lastReset = 0;
 
   function readColor(){
     var v = getComputedStyle(document.documentElement).getPropertyValue('--web').trim();
@@ -315,7 +325,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
         var b = nodes[(Math.random()*n)|0], t = Math.random();
         x = a.x + (b.x-a.x)*t + rnd()*26; y = a.y + (b.y-a.y)*t + rnd()*26;
       }
-      pts.push({x:x,y:y,ox:x,oy:y,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6,i:i});
+      pts.push({x:x,y:y,ox:x,oy:y,vx:0,vy:0,p:Math.random()*6.28,s:.15+Math.random()*.25,r:.8+Math.random()*1.6,i:i});
     }
   }
 
@@ -375,12 +385,34 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 
   function draw(t){
     ctx.clearRect(0,0,w,h);
-    var i, j, a, b, dx, dy, d, max = w < 600 ? 110 : 150;
-    for(i=0;i<pts.length;i++){
-      a = pts[i];
-      if(!reduce){
-        a.x = a.ox + Math.sin(t*.00018*a.s*6 + a.p)*7;
-        a.y = a.oy + Math.cos(t*.00015*a.s*6 + a.p)*7;
+    var i, j, a, b, dx, dy, d, d2, f, ax, ay, sp;
+    if(!reduce){
+      if(t - lastReset > RESET_MS){ build(); lastReset = t; }
+      /* gravity: softened inverse-square attraction between points within a cutoff,
+         a weak spring toward each point's home (keeps the cosmic-web layout),
+         light damping, speed cap and soft walls */
+      var cut = w < 600 ? 130 : 175, cut2 = cut*cut, soft = 2600, G = 60, K = 0.00012, REP = 26;
+      for(i=0;i<pts.length;i++){
+        a = pts[i]; ax = 0; ay = 0;
+        for(j=0;j<pts.length;j++){
+          if(j===i) continue;
+          b = pts[j];
+          dx = b.x-a.x; dy = b.y-a.y; d2 = dx*dx+dy*dy;
+          if(d2 > cut2) continue;
+          d = Math.sqrt(d2) || .01;
+          f = G*d / Math.pow(d2 + soft, 1.5);        /* attraction, ~G/d^2 at long range */
+          if(d < REP) f -= (REP - d)*.03;            /* short-range repulsion: no stacking */
+          ax += f*dx/d; ay += f*dy/d;
+        }
+        ax += (a.ox - a.x)*K + Math.sin(t*.001 + a.p)*.012;
+        ay += (a.oy - a.y)*K + Math.cos(t*.0009 + a.p)*.012;
+        var m = 24;
+        if(a.x < m) ax += (m-a.x)*.02; else if(a.x > w-m) ax -= (a.x-(w-m))*.02;
+        if(a.y < m) ay += (m-a.y)*.02; else if(a.y > h-m) ay -= (a.y-(h-m))*.02;
+        a.vx = (a.vx + ax)*.9; a.vy = (a.vy + ay)*.9;
+        sp = Math.sqrt(a.vx*a.vx + a.vy*a.vy);
+        if(sp > 2.5){ a.vx *= 2.5/sp; a.vy *= 2.5/sp; }
+        a.x += a.vx; a.y += a.vy;
       }
     }
     var tris = triangulate(pts);
@@ -398,19 +430,19 @@ document.getElementById('yr').textContent = new Date().getFullYear();
       var area = Math.abs(orient(tr[0],tr[1],tr[2]))/2;
       var dens = Math.pow(ref/area, .9);         /* 1 at densest cell, ->0 when sparse */
       if(dens > 1) dens = 1;
-      ctx.fillStyle = 'rgba('+rgb+','+(.02+.5*dens).toFixed(3)+')';
+      ctx.fillStyle = 'rgba('+rgb+','+(.02+.42*dens).toFixed(3)+')';
       ctx.beginPath(); ctx.moveTo(tr[0].x,tr[0].y); ctx.lineTo(tr[1].x,tr[1].y); ctx.lineTo(tr[2].x,tr[2].y); ctx.closePath(); ctx.fill();
     }
     for(i=0;i<pts.length;i++){
       a = pts[i];
-      ctx.fillStyle = 'rgba('+rgb+',.75)';
+      ctx.fillStyle = 'rgba('+rgb+',.62)';
       ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,6.283); ctx.fill();
     }
     if(!reduce) raf = requestAnimationFrame(draw);
   }
 
   function start(){
-    cancelAnimationFrame(raf); readColor(); build(); draw(0);
+    cancelAnimationFrame(raf); readColor(); build(); lastReset = 0; draw(0);
   }
   var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(start,150); });
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
